@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -157,7 +158,7 @@ private fun PhoneBottomBar(
             ),
         )
         NavigationBarItem(
-            icon = { Icon(Icons.Default.Home, contentDescription = "Library") }, // will use History icon
+            icon = { Icon(Icons.Default.VideoLibrary, contentDescription = "Library") },
             label = { Text("Library") },
             selected = currentRoute == "library",
             onClick = {

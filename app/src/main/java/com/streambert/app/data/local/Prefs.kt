@@ -114,8 +114,8 @@ object Prefs {
 
     // ── Age Rating ──
     suspend fun getAgeLimit(ctx: Context): Int? {
-        val val = ctx.dataStore.data.first()[AGE_LIMIT]
-        return if (val.isNullOrEmpty()) null else val.toIntOrNull()
+        val raw = ctx.dataStore.data.first()[AGE_LIMIT]
+        return if (raw.isNullOrEmpty()) null else raw.toIntOrNull()
     }
 
     suspend fun setAgeLimit(ctx: Context, limit: Int?) {

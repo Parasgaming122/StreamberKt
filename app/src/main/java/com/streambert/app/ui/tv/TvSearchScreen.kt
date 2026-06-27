@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -33,6 +34,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun TvSearchScreen(navController: NavController) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf(listOf<MediaItem>()) }
     var loading by remember { mutableStateOf(false) }
@@ -56,7 +58,7 @@ fun TvSearchScreen(navController: NavController) {
                 query = newQuery
                 searchJob?.cancel()
                 if (newQuery.isBlank()) { results = emptyList(); return@OutlinedTextField }
-                searchJob = kotlinx.coroutines.GlobalScope.launch {
+                searchJob = scope.launch {
                     delay(380)
                     loading = true
                     try { results = MediaRepository.search(newQuery) } catch (_: Exception) {}

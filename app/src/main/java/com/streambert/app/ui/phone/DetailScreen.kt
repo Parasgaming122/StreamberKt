@@ -114,7 +114,7 @@ fun DetailScreen(navController: NavController, mediaId: Int, mediaType: String) 
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f).align(Alignment.Bottom)) {
                             Text(
-                                text = detail?.displayTitle ?: detail?.displayTitle ?: "",
+                                text = detail?.displayTitle ?: "",
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 maxLines = 3,
@@ -127,20 +127,16 @@ fun DetailScreen(navController: NavController, mediaId: Int, mediaType: String) 
                                 Text("${detail?.voteAverage ?: 0f}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(detail?.displayYear ?: "", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                                if (detail is MovieDetail && detail.runtime > 0) {
+                                val movieDetail = detail as? MovieDetail
+                                if (movieDetail != null && movieDetail.runtime > 0) {
                                     Spacer(modifier = Modifier.width(12.dp))
-                                    Text("${detail.runtime} min", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                                    Text("${movieDetail.runtime} min", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                                 }
                             }
                             // Genres
                             Spacer(modifier = Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                val genres = when (val d = detail) {
-                                    is MovieDetail -> d.genres
-                                    is TvDetail -> d.genres
-                                    else -> emptyList()
-                                }
-                                genres.take(3).forEach { genre ->
+                                (detail?.genres ?: emptyList()).take(3).forEach { genre ->
                                     Surface(
                                         shape = MaterialTheme.shapes.extraSmall,
                                         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -250,7 +246,8 @@ fun DetailScreen(navController: NavController, mediaId: Int, mediaType: String) 
                 }
 
                 // Collection info for movies
-                if (detail is MovieDetail && (detail as MovieDetail).belongsToCollection != null) {
+                val movieForCollection = detail as? MovieDetail
+                if (movieForCollection?.belongsToCollection != null) {
                     item {
                         Text(
                             "Collection",
@@ -258,7 +255,7 @@ fun DetailScreen(navController: NavController, mediaId: Int, mediaType: String) 
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
-                        val collection = (detail as MovieDetail).belongsToCollection!!
+                        val collection = movieForCollection.belongsToCollection!!
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -353,8 +350,8 @@ fun EpisodeRow(
 
 // ── Detail ViewModel ──
 class DetailViewModel : ViewModel() {
-    private val _detail = mutableStateOf<Any?>(null)
-    val detail: State<Any?> = _detail
+    private val _detail = mutableStateOf<DetailCommon?>(null)
+    val detail: State<DetailCommon?> = _detail
 
     private val _episodes = mutableStateOf<List<TvEpisode>>(emptyList())
     val episodes: State<List<TvEpisode>> = _episodes
@@ -422,30 +419,14 @@ class DetailViewModel : ViewModel() {
     fun play(navController: NavController, ctx: android.content.Context, id: Int, type: String) {
         viewModelScope.launch {
             val sourceId = Prefs.getPlayerSource(ctx).ifBlank {
-                val detail = _detail.value
-                val genreIds = when (detail) {
-                    is MovieDetail -> detail.genres.map { it.id }
-                    is TvDetail -> detail.genres.map { it.id }
-                    else -> emptyList()
-                }
-                val lang = when (detail) {
-                    is MovieDetail -> detail.originalLanguage
-                    is TvDetail -> detail.originalLanguage
-                    else -> ""
-                }
-                val country = when (detail) {
-                    is MovieDetail -> detail.originCountry
-                    is TvDetail -> detail.originCountry
-                    else -> emptyList()
-                }
+                val d = _detail.value
+                val genreIds = d?.genres?.map { it.id } ?: emptyList()
+                val lang = d?.originalLanguage ?: ""
+                val country = d?.originCountry ?: emptyList()
                 if (isAnimeContent(genreIds, lang, country)) PlayerSources.ANIME_DEFAULT else PlayerSources.NON_ANIME_DEFAULT
             }
             val accent = Prefs.getAccentColor(ctx)
-            val title = when (val d = _detail.value) {
-                is MovieDetail -> d.title
-                is TvDetail -> d.name
-                else -> ""
-            }
+            val title = _detail.value?.displayTitle ?: ""
             val url = MediaRepository.buildSourceUrl(sourceId, type, id, accentColor = accent)
             navController.navigate(Routes.playerArgs(url, type, id, null, null, title))
         }
@@ -465,11 +446,11 @@ class DetailViewModel : ViewModel() {
             val d = _detail.value
             val item = SavedItem(
                 id = id,
-                title = when (d) { is MovieDetail -> d.title; is TvDetail -> d.name; else -> "" },
-                posterPath = when (d) { is MovieDetail -> d.posterPath; is TvDetail -> d.posterPath; else -> null },
+                title = d?.displayTitle ?: "",
+                posterPath = d?.posterPath,
                 mediaType = type,
-                voteAverage = when (d) { is MovieDetail -> d.voteAverage; is TvDetail -> d.voteAverage; else -> 0f },
-                year = when (d) { is MovieDetail -> d.displayYear; is TvDetail -> d.displayYear; else -> "" },
+                voteAverage = d?.voteAverage ?: 0f,
+                year = d?.displayYear ?: "",
             )
             MediaRepository.toggleSaved(ctx, item)
             _isSaved.value = MediaRepository.isSaved(ctx, id, type)

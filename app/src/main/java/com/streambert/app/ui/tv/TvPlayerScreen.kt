@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -42,10 +43,11 @@ fun TvPlayerScreen(
     var showOverlay by remember { mutableStateOf(true) }
     var overlayJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     fun hideOverlayDelayed() {
         overlayJob?.cancel()
-        overlayJob = kotlinx.coroutines.GlobalScope.launch {
+        overlayJob = scope.launch {
             delay(3000)
             showOverlay = false
         }
@@ -53,7 +55,7 @@ fun TvPlayerScreen(
 
     // Save progress on leave
     BackHandler {
-        kotlinx.coroutines.GlobalScope.launch {
+        scope.launch {
             val key = if (mediaType == "tv") "tv_${tmdbId}_s${season ?: 1}e${episode ?: 1}" else "movie_${tmdbId}"
             com.streambert.app.data.repository.MediaRepository.markWatched(ctx, key)
             com.streambert.app.data.repository.MediaRepository.addHistoryEntry(ctx,

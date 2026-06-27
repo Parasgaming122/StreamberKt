@@ -55,13 +55,13 @@ fun SetupScreen(
 
         // API Key input
         Text(
-            "Enter your TMDB API Key",
+            "Enter your TMDB API Read Access Token",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            "Get a free key at themoviedb.org/settings/api",
+            "Go to themoviedb.org/settings/api → Create API Key → copy the \"API Read Access Token\"",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -71,7 +71,7 @@ fun SetupScreen(
         OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = { Text("TMDB API Bearer Token") },
+            label = { Text("API Read Access Token (Bearer)") },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -86,7 +86,7 @@ fun SetupScreen(
         Button(
             onClick = {
                 if (apiKey.isBlank()) {
-                    Toast.makeText(ctx, "Please enter a valid API key", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, "Please enter a valid API Read Access Token", Toast.LENGTH_SHORT).show()
                     return@Button
                 }
                 loading = true

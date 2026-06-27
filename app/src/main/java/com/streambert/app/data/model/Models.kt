@@ -49,6 +49,19 @@ data class MediaItem(
         }
 }
 
+// ── Common detail interface (shared between MovieDetail & TvDetail) ──
+interface DetailCommon {
+    val displayTitle: String
+    val displayYear: String
+    val backdropPath: String?
+    val posterPath: String?
+    val overview: String
+    val voteAverage: Float
+    val genres: List<Genre>
+    val originalLanguage: String
+    val originCountry: List<String>
+}
+
 // ── Detailed movie info ──
 data class MovieDetail(
     val id: Int,
@@ -60,9 +73,9 @@ data class MovieDetail(
     val voteAverage: Float = 0f,
     val voteCount: Int = 0,
     val runtime: Int = 0,
-    val genres: List<Genre> = emptyList(),
-    val originalLanguage: String = "",
-    val originCountry: List<String> = emptyList(),
+    override val genres: List<Genre> = emptyList(),
+    override val originalLanguage: String = "",
+    override val originCountry: List<String> = emptyList(),
     val spokenLanguages: List<SpokenLanguage> = emptyList(),
     val tagline: String? = null,
     val status: String? = null,
@@ -70,9 +83,9 @@ data class MovieDetail(
     val revenue: Long = 0,
     val belongsToCollection: CollectionInfo? = null,
     val videos: VideoResults? = null,
-) {
-    val displayTitle: String get() = title
-    val displayYear: String get() = (releaseDate ?: "").take(4)
+) : DetailCommon {
+    override val displayTitle: String get() = title
+    override val displayYear: String get() = (releaseDate ?: "").take(4)
 }
 
 // ── Detailed TV show info ──
@@ -87,9 +100,9 @@ data class TvDetail(
     val voteAverage: Float = 0f,
     val voteCount: Int = 0,
     val episodeRunTime: List<Int> = emptyList(),
-    val genres: List<Genre> = emptyList(),
-    val originalLanguage: String = "",
-    val originCountry: List<String> = emptyList(),
+    override val genres: List<Genre> = emptyList(),
+    override val originalLanguage: String = "",
+    override val originCountry: List<String> = emptyList(),
     val numberOfSeasons: Int = 0,
     val numberOfEpisodes: Int = 0,
     val status: String? = null,
@@ -99,9 +112,9 @@ data class TvDetail(
     val nextEpisodeToAir: TvEpisodeInfo? = null,
     val videos: VideoResults? = null,
     val createdBy: List<CreatedBy> = emptyList(),
-) {
-    val displayTitle: String get() = name
-    val displayYear: String get() = (firstAirDate ?: "").take(4)
+) : DetailCommon {
+    override val displayTitle: String get() = name
+    override val displayYear: String get() = (firstAirDate ?: "").take(4)
 }
 
 // ── Supporting types ──

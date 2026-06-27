@@ -1,6 +1,7 @@
 package com.streambert.app.ui.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -23,8 +24,8 @@ fun TvLibraryScreen(navController: NavController) {
 
     LaunchedEffect(Unit) { vm.load(ctx) }
 
-    val watchlist by vm.watchlist
-    val history by vm.history
+    val watchlist by vm.watchlist.collectAsState()
+    val history by vm.history.collectAsState()
 
     Column(
         modifier = Modifier.fillMaxSize().background(Color(0xFF0A0A0A)).padding(24.dp),

@@ -42,9 +42,9 @@ fun LibraryScreen(navController: NavController) {
 
     LaunchedEffect(Unit) { viewModel.load(ctx) }
 
-    val continueWatching by viewModel.continueWatching
-    val watchlist by viewModel.watchlist
-    val history by viewModel.history
+    val continueWatching by viewModel.continueWatching.collectAsState()
+    val watchlist by viewModel.watchlist.collectAsState()
+    val history by viewModel.history.collectAsState()
 
     Column(
         modifier = Modifier

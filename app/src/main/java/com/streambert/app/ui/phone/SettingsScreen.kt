@@ -65,9 +65,9 @@ fun SettingsScreen(navController: NavController) {
         // ── General ──
         SectionHeader("General")
 
-        // TMDB API Key
+        // TMDB API Read Access Token (Bearer)
         SettingsTextField(
-            label = "TMDB API Key",
+            label = "TMDB API Read Access Token (Bearer)",
             value = vm.tmdbKey,
             onValueChange = { vm.tmdbKey.value = it },
             isSecret = true,
@@ -306,8 +306,8 @@ class SettingsViewModel : ViewModel() {
 
     fun setAgeLimit(ctx: android.content.Context, v: String) {
         viewModelScope.launch {
-            val val = v.ifBlank { null }?.toIntOrNull()
-            Prefs.setAgeLimit(ctx, val)
+            val age = v.ifBlank { null }?.toIntOrNull()
+            Prefs.setAgeLimit(ctx, age)
             ageLimit.value = v
         }
     }

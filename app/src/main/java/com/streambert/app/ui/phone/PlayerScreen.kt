@@ -143,8 +143,8 @@ fun PlayerScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(Color.Black.copy(alpha = 0.6f))
-                        .padding(12.dp)
-                        .verticalAlignment(Alignment.CenterVertically,
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)

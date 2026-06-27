@@ -1,9 +1,12 @@
 package com.streambert.app.ui.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -225,9 +228,13 @@ fun TvMediaCard(item: MediaItem, onClick: () -> Unit) {
             )
             // Focus highlight border
             if (isFocused.value) {
-                androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFE50914)).let { }
-                Box(modifier = Modifier.fillMaxSize().padding(3.dp).background(Color.Transparent).clip(MaterialTheme.shapes.medium)
-                    .then(Modifier.background(Color.Transparent)))
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(3.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .border(2.dp, Color(0xFFE50914), MaterialTheme.shapes.medium)
+                )
             }
         }
         Spacer(modifier = Modifier.height(6.dp))

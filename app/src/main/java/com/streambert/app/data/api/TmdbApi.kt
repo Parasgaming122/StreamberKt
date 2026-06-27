@@ -169,7 +169,8 @@ object TmdbApi {
     private fun evictStale() {
         if (tmdbCache.size > MAX_CACHE_SIZE) {
             val now = System.currentTimeMillis()
-            tmdbCache.entries.removeIf { now >= it.value.expiresAt }
+            val toRemove = tmdbCache.entries.filter { now >= it.value.expiresAt }.map { it.key }
+            toRemove.forEach { tmdbCache.remove(it) }
         }
     }
 
