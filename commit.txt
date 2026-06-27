@@ -1,62 +1,19 @@
-</think>
-The working tree is clean (already committed). Let me check if the fixes were actually saved by verifying the files directly:
-The fixes are in the files. The repo shows "nothing to commit" because the session auto-committed. Here's the detailed commit message you can use (amend or cherry-pick as needed):
+fix: remove kotlin.plugin.compose — not available in Kotlin 1.9.22
 
----
+The org.jetbrains.kotlin.plugin.compose plugin was introduced in
+Kotlin 2.0. With Kotlin 1.9.22, Compose compiler is enabled via
+freeCompilerArgs instead.
 
-```
-fix: resolve 11 compile errors, type mismatches, and mislabels across UI layer
-
-CRITICAL COMPILE FIXES:
-- SettingsScreen.kt: Rename `val val` (Kotlin keyword shadow) to `val age`
-  in setAgeLimit() — this was a hard compile error
-- LibraryScreen.kt: Add .collectAsState() to MutableStateFlow delegates
-  (continueWatching, watchlist, history) — StateFlow cannot be used with
-  plain `by` delegation in Compose, requires collectAsState()
-- TvLibraryScreen.kt: Same MutableStateFlow + `by` delegation fix
-- PlayerScreen.kt: Fix bracket misalignment on top bar Row —
-  verticalAlignment was chained onto .padding() modifier instead of
-  being a separate Row parameter, causing parse error
-
-TMDB KEY LABEL FIX:
-- SetupScreen.kt: Change label from "TMDB API Bearer Token" to
-  "API Read Access Token (Bearer)" with instructions pointing to
-  themoviedb.org/settings/api → Create API Key → copy the token
-- SettingsScreen.kt: Change label from "TMDB API Key" to
-  "TMDB API Read Access Token (Bearer)"
-- Note: TmdbApi.kt already correctly sends it as
-  Authorization: Bearer <token> — only labels were wrong
-
-MEDIUM FIXES:
-- TvHomeScreen.kt: Replace no-op focus border (.let{ }) with
-  actual border() modifier on TvMediaCard focused state
-- TvHomeScreen.kt: Add missing imports (border, rememberScrollState,
-  verticalScroll) and remove 10 duplicate border imports
-- TvDetailScreen.kt: Remove duplicate lazy.items import
-- MediaPlaybackService.kt: Stop creating a new VideoViewModel
-  (which spawned a leaked duplicate ExoPlayer). Now creates a
-  standalone ExoPlayer directly and releases it in onDestroy
-- TvPlayerScreen.kt: Replace GlobalScope with rememberCoroutineScope
-  for overlay auto-hide and back-handler progress save
-- TvSearchScreen.kt: Same GlobalScope → rememberCoroutineScope fix
-
-LOW PRIORITY:
-- MainActivity.kt: Change Library bottom nav icon from
-  Icons.Default.Home to Icons.Default.VideoLibrary
-- .github/workflows/build-apk.yml: Recreate CI workflow using
-  gradle/actions/setup-gradle@v4 to handle missing wrapper jar
+Changes:
+- build.gradle (root): Remove org.jetbrains.kotlin.plugin.compose
+  plugin declaration
+- app/build.gradle: Remove org.jetbrains.kotlin.plugin.compose
+  plugin from plugins block
+- app/build.gradle: Add composeCompilerExtensionVersion via
+  freeCompilerArgs in kotlinOptions:
+    freeCompilerArgs += ['-compose-compiler-extension', '1.5.10']
+  (1.5.10 is the correct Compose Compiler version for Kotlin 1.9.22)
 
 Files changed:
-  app/src/main/java/com/streambert/app/ui/phone/SettingsScreen.kt
-  app/src/main/java/com/streambert/app/ui/phone/SetupScreen.kt
-  app/src/main/java/com/streambert/app/ui/phone/LibraryScreen.kt
-  app/src/main/java/com/streambert/app/ui/phone/PlayerScreen.kt
-  app/src/main/java/com/streambert/app/ui/tv/TvHomeScreen.kt
-  app/src/main/java/com/streambert/app/ui/tv/TvDetailScreen.kt
-  app/src/main/java/com/streambert/app/ui/tv/TvLibraryScreen.kt
-  app/src/main/java/com/streambert/app/ui/tv/TvPlayerScreen.kt
-  app/src/main/java/com/streambert/app/ui/tv/TvSearchScreen.kt
-  app/src/main/java/com/streambert/app/player/MediaPlaybackService.kt
-  app/src/main/java/com/streambert/app/MainActivity.kt
-  .github/workflows/build-apk.yml
-```
+  build.gradle
+  app/build.gradle
